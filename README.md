@@ -4,8 +4,8 @@
 button, follows you, and receives your link. The follow is checked with Instagram, not taken on trust.
 
 [![tests](https://github.com/powderfirm-ship-it/midichat/actions/workflows/test.yml/badge.svg)](https://github.com/powderfirm-ship-it/midichat/actions/workflows/test.yml)
-![148 tests, no network](https://img.shields.io/badge/tests-148%20offline-2ea44f)
-![83 mutants killed](https://img.shields.io/badge/mutation%20suite-83%2F83-2ea44f)
+![149 tests, no network](https://img.shields.io/badge/tests-149%20offline-2ea44f)
+![86 mutants killed](https://img.shields.io/badge/mutation%20suite-86%2F86-2ea44f)
 ![zero dependencies](https://img.shields.io/badge/dependencies-0-2ea44f)
 ![MIT](https://img.shields.io/badge/license-MIT-blue)
 
@@ -34,36 +34,38 @@ reminds, never sends a second DM on a schedule. Readers can reply STOP at any ti
   browser automation, it never asks for your Instagram password.
 - **Nothing to install.** Vercel functions and static pages, plain `.mjs`, zero npm dependencies. Fork,
   deploy, connect a database, set the variables.
-- **Tested the way a thing that sends messages as you should be.** 148 tests run offline in under a second
-  (a test that reaches the real network fails). Then `npm run mutate` deletes each of 83 safety guards in
+- **Tested the way a thing that sends messages as you should be.** 149 tests run offline in under a second
+  (a test that reaches the real network fails). Then `npm run mutate` deletes each of 86 safety guards in
   turn, one at a time, and demands that a test fails. The signature check, the one-reply-per-comment claim,
   the follow gate, the kill switch, the budgets, the STOP handling: every one has a mutant that dies.
 - **Honest about Meta.** What works on Standard Access for your own account, what needs App Review, and
   which switch in the dashboard is one-way, from a production deployment, not from reading the docs.
-- **Operable by a human or an agent.** One CLI, JSON out, preview-then-`--yes`. Skills for Hermes and
+- **Operable by a human or an agent.** One CLI, JSON out, preview-then-`--yes`. Skills for [Hermes](https://github.com/nousresearch/hermes-agent) and
   Claude Code are included; any agent that can run a command can run the funnel.
 
 ## Quickstart
 
 About 45 minutes the first time, most of it in Meta's dashboard. The two long guides are
-[docs/DEPLOY.md](docs/DEPLOY.md) and [docs/SETUP-META.md](docs/SETUP-META.md); this is the shape of it.
+[docs/SETUP-META.md](docs/SETUP-META.md) and [docs/DEPLOY.md](docs/DEPLOY.md); this is the shape of it.
 
-1. **Fork and deploy.** [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fpowderfirm-ship-it%2Fmidichat&project-name=midichat&repository-name=midichat&env=IG_USERNAME,IG_ACCOUNT_ID,IG_MESSAGING_TOKEN,IG_APP_SECRET,IG_WEBHOOK_VERIFY_TOKEN,MIDICHAT_ADMIN_SECRET,CRON_SECRET,MIDICHAT_KEYWORDS&envDescription=Your%20Instagram%20account%2C%20the%20Meta%20app%27s%20secrets%2C%20and%20two%20random%20secrets%20of%20your%20own.%20MIDICHAT_ENABLED%20stays%20unset%20until%20the%20webhook%20handshake%20works.&envLink=https%3A%2F%2Fgithub.com%2Fpowderfirm-ship-it%2Fmidichat%2Fblob%2Fmain%2Fdocs%2FDEPLOY.md)
-   or import your fork in the Vercel dashboard. Framework preset: *Other*.
-2. **Add Upstash Redis** from the project's Storage tab (free tier). Vercel injects the two store variables.
-3. **Create the Meta app**, add your Instagram professional account to it, generate the messaging token,
-   copy the Instagram product's app secret. [docs/SETUP-META.md](docs/SETUP-META.md), steps 1 to 3.
-4. **Set the environment variables** ([the table](docs/DEPLOY.md#3-set-the-environment-variables)) and
-   fill in the four policy pages ([docs/PRIVACY-PAGES.md](docs/PRIVACY-PAGES.md)). Redeploy.
-5. **Point Meta's webhook** at `https://<your-deployment>/api/webhook`, subscribe `comments`, `messages`,
-   `messaging_postbacks`, subscribe the account, set the app Live. Steps 4 to 6.
-6. **Test with a fence.** `MIDICHAT_ALLOWLIST=<a test account>`, `MIDICHAT_ENABLED=true`, put an automation
-   on one post, comment from the test account. Then clear the allowlist. Step 7.
+1. **Create the Meta app** and add your Instagram professional account to it; generate the messaging
+   token, copy the Instagram product's app secret, note your `user_id`. Nothing here needs a URL yet.
+   [docs/SETUP-META.md](docs/SETUP-META.md), steps 1 to 3.
+2. **Fork and deploy.** [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fpowderfirm-ship-it%2Fmidichat&project-name=midichat&repository-name=midichat&env=IG_USERNAME,IG_ACCOUNT_ID,IG_MESSAGING_TOKEN,IG_APP_SECRET,IG_WEBHOOK_VERIFY_TOKEN,MIDICHAT_ADMIN_SECRET,CRON_SECRET,MIDICHAT_KEYWORDS&envDescription=Your%20Instagram%20account%20and%20the%20Meta%20app%27s%20secrets%20from%20step%201%2C%20plus%20three%20random%20secrets%20of%20your%20own%20%28openssl%20rand%20-hex%2032%29.%20MIDICHAT_ENABLED%20stays%20unset%20until%20the%20webhook%20handshake%20works.&envLink=https%3A%2F%2Fgithub.com%2Fpowderfirm-ship-it%2Fmidichat%2Fblob%2Fmain%2Fdocs%2FDEPLOY.md)
+   or import your fork in the Vercel dashboard (framework preset *Other*) and set
+   [the variables](docs/DEPLOY.md#3-set-the-environment-variables) by hand.
+3. **Add Upstash Redis** from the project's Storage tab (free tier). Vercel injects the two store variables.
+   Fill in the four policy pages ([docs/PRIVACY-PAGES.md](docs/PRIVACY-PAGES.md)) and redeploy.
+4. **Point Meta's webhook** at `https://<your-deployment>/api/webhook`, subscribe `comments`, `messages`,
+   `messaging_postbacks`, subscribe the account, set the app Live. SETUP-META steps 4 to 6.
+5. **Get the CLI.** Clone your fork, then `npm link` in it (or `alias midichat="node $PWD/bin/midichat.mjs"`),
+   and `export MIDICHAT_URL=https://<your-deployment> MIDICHAT_ADMIN_SECRET=<the same value as on Vercel>`.
+6. **Test with a fence.** `MIDICHAT_ALLOWLIST=<a second account of yours>`, `MIDICHAT_ENABLED=true`,
+   redeploy, put an automation on one post, comment from that account. Then clear the allowlist. Step 7.
 
 Then, from any terminal:
 
 ```bash
-export MIDICHAT_URL=https://your-deployment.vercel.app MIDICHAT_ADMIN_SECRET=...
 midichat set --post latest --link https://example.com/your-guide        # preview: what readers will get
 midichat set --post 18000000000000102 --link https://example.com/your-guide --yes   # the media id the preview showed
 midichat next --link https://example.com/tomorrows-guide --yes          # the next post you publish, from anywhere
@@ -100,23 +102,29 @@ flow and per-account state first. [docs/ACCESS-LEVELS.md](docs/ACCESS-LEVELS.md)
 
 ## How it compares
 
-Open-source comment-to-DM projects as of October 2026 (star counts and features as shown on their pages
-at the time; see each repo for the current state).
+The open-source field, as of October 2026 (as shown on each project's page at the time; check them for the
+current state). If you want a web dashboard, several accounts and an inbox, OpenReply is the bigger project.
+MidiChat is the small one: a single creator's funnel in one Vercel project, driven from a terminal or an agent,
+with every safety guard proven by a mutant.
 
-| | MidiChat | [chatmany](https://github.com/ryanlaiyanip-ctrl/chatmany) | [openinstadm](https://github.com/Xeven777/openinstadm) | [IG Harness](https://github.com/Shudesu/ig-harness-oss) | ManyChat |
+| | MidiChat | [OpenReply](https://github.com/diwenne/openreply) | [chatmany](https://github.com/ryanlaiyanip-ctrl/chatmany) | [Upload-Post skill](https://github.com/Upload-Post/upload-post-comment-funnel) | ManyChat |
 |---|---|---|---|---|---|
-| Hosting | Vercel + Upstash (free tiers) | Cloudflare Workers | Next.js on Vercel + a worker on Railway/VM | Cloudflare Workers + D1 + R2 | SaaS, $29+/month |
-| Official API, no scraping | yes | yes | yes | yes | yes |
-| Follow check with Instagram | **yes**, link only on a verified follow | no ("can't be done": it can) | yes; sends the link anyway if the field is empty | an "engagement gate"; replies by @mention, not private reply | yes |
-| Dependencies | **0** | some | Next.js stack | Workers stack | n/a |
-| Tests | 148 offline + 83-mutant suite | keyword/state/idempotency tests | Vitest | none visible | n/a |
-| Per-post automations, "next post" binding, all-comments campaigns | yes | partial | partial | partial | yes |
-| Operator surface | CLI + agent skills | guide + AI prompt | web UI | setup CLI, MCP server, SDK | web UI |
-| Meta access documented | with production evidence | "nobody reviews it" | `META_APP_REVIEW.md` | "no App Review" | handled by them |
+| What it is | functions + a CLI | web app + worker + dashboard | Workers app + web UI | an agent skill over a paid API | SaaS |
+| Runs on | Vercel + Upstash, free tiers, one project | Next.js, PostgreSQL, Redis, an always-on worker, email sign-in | Cloudflare Workers + D1 | upload-post.com (their servers, their Meta app) | theirs |
+| Official API, no scraping | yes | yes (or via Zernio, a paid provider) | yes | yes, through Upload-Post | yes |
+| Trigger | comment webhook, seconds | comment webhook | polling | polling every 15 minutes | webhook |
+| Follow check with Instagram | **yes**, link only on a verified follow | yes, optional | no ("can't be done"; it can) | no | yes |
+| Dependencies | **0** | Next.js, Prisma, BullMQ, Auth.js, … | Workers stack | n/a | n/a |
+| Tests | 149 offline + an 86-mutant suite | not stated in the README | keyword / state / idempotency | n/a | n/a |
+| Next-post binding, all-comments campaigns, per-post wording | yes | campaigns and templates | campaigns | per post | yes |
+| Several accounts | no (one deployment per account you own) | yes, workspaces and roles | no | via their profiles | yes |
+| Inbox, public replies, story replies | no | yes | no | reply monitoring | yes |
+| Operator surface | CLI + agent skills (Hermes, Claude Code) | dashboard | dashboard + an AI setup prompt | your agent | dashboard |
+| Meta access, as documented | Standard Access with production evidence, App Review and Tech Provider explained | own Meta app or Zernio | "nobody reviews it" | handled by Upload-Post | handled by them |
 
 ## Gotchas the docs cover
 
-The seven things that cost new users an hour each. All of them are in [docs/SETUP-META.md](docs/SETUP-META.md)
+The things that cost new users an hour each. All of them are in [docs/SETUP-META.md](docs/SETUP-META.md)
 and [docs/DEPLOY.md](docs/DEPLOY.md) with the fix.
 
 | Gotcha | What happens | MidiChat |
@@ -127,13 +135,15 @@ and [docs/DEPLOY.md](docs/DEPLOY.md) with the fix.
 | **One private reply per comment, within 7 days**; further DMs only inside 24 h of the reader's last message | duplicates and policy strikes | atomic claim per comment; every DM answers a tap or message |
 | **The follow check needs "user consent"**: the profile is readable only after the person messaged you | a check at comment time fails | the check runs on the button tap; an empty or failed answer is **not** a follow |
 | **Quick-reply chips on a private reply render but cannot be tapped** | readers stuck | buttons inside the bubble, the default |
-| **Tokens expire (~60 days); the app must be Live; the account must be public; Hidden Words filters swallow comments before the API sees them** | silent stops | the daily cron reports a dead token to your webhook; the rest is in the checklist |
+| **A token that dies within hours** was a short-lived one | the cron reports `messaging_token_unhealthy` the next day | exchange it for a long-lived (60-day) token, or generate the long-lived one from the dashboard; see SETUP-META.md |
+| **Another app owns the conversation** (ManyChat or a previous tool still connected) | button taps fail: "not the thread owner" | disconnect the other tool from the account in Meta Business Suite first |
+| **Tokens expire (~60 days); the app must be Live; the account must be public; Hidden Words filters swallow comments before the API sees them** | silent stops | the daily cron reports a dead token to your webhook; the other three are in SETUP-META's "two silent stoppers" and step 5 |
 
 ## Operating it
 
 The CLI is `bin/midichat.mjs` (Node 20+, nothing else). Every call is signed with `MIDICHAT_ADMIN_SECRET`.
-`set`, `next` and `on` only preview until you add `--yes`, and with `--yes` they accept only the media id the
-preview showed, so a post uploaded in between cannot take the automation by surprise.
+`set`, `next` and `on` only preview until you add `--yes`, and with `--yes`, `set` and `on` accept only the media id
+the preview showed, so a post uploaded in between cannot take the automation by surprise.
 
 Prefer to talk to it? Two skills are included: [Hermes](docs/agents/hermes/SKILL.md) and
 [Claude Code](docs/agents/claude-code/SKILL.md). Both enforce the same rule: preview, show the human, wait
@@ -160,8 +170,8 @@ again, up to five times. After that MidiChat keeps checking on every tap but sto
 make your account chatter. Follow later, tap again, get the link. Prefer not to withhold? `MIDICHAT_GATE=soft`
 asks and delivers anyway; `off` sends the link in the first message.
 
-**Can I change the wording?** Yes: the opening line, the line above the link, and the three button labels,
-per post or as the default in `api/_lib/copy.mjs`. The "follow first" message is fixed per post so the
+**Can I change the wording?** Yes: the opening line (in the default `button` mode), the line above the link,
+and the three button labels, per post or as the default in `api/_lib/copy.mjs`. The "follow first" message is fixed per post so the
 promise in it stays honest. Buttons are 20 characters (Meta's limit); the CLI tells you if you go over.
 
 **Can it reply to every comment, not only the keyword?** Per post, yes: `--all-comments`. Replies inside
@@ -192,7 +202,7 @@ that is not delivered. [docs/ACCESS-LEVELS.md](docs/ACCESS-LEVELS.md) quotes the
 ## Development
 
 ```bash
-npm test             # 148 tests, no network, about a second
+npm test             # 149 tests, no network, about a second
 npm run mutate       # delete each guard in turn on a copy; every mutant must die (a few minutes)
 npm run check:pages  # no {{PLACEHOLDER}} left in the policy pages
 ```

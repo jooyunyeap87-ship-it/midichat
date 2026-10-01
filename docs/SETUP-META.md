@@ -27,8 +27,11 @@ App Dashboard → **Instagram** → **API setup with Instagram login**:
 2. **Generate access token** for that account. Choose the scopes that include **comments**, **messages**
    and **basic** (`instagram_business_basic`, `instagram_business_manage_comments`,
    `instagram_business_manage_messages`). Copy the token: it is `IG_MESSAGING_TOKEN`.
-   - This is a **long-lived token (about 60 days)**. Put a reminder in your calendar, or refresh it from a
-     script you already run; MidiChat's daily cron tells you (via `MIDICHAT_REPORT_WEBHOOK_URL`) when it dies.
+   - You want a **long-lived token (about 60 days)**. If the token you copied stops working within hours, it
+     was a short-lived one: exchange it (`GET /access_token?grant_type=ig_exchange_token&client_secret=…&access_token=…`
+     on `graph.instagram.com`) and later refresh it (`GET /refresh_access_token?grant_type=ig_refresh_token&access_token=…`).
+     Put a reminder in your calendar, or refresh it from a script you already run; MidiChat's daily cron tells you
+     (via `MIDICHAT_REPORT_WEBHOOK_URL`) when it dies.
 3. On the same page, find the Instagram product's **app secret** (sometimes labelled *Instagram app secret*,
    distinct from the Meta app's secret under App settings → Basic). Copy it: it is `IG_APP_SECRET`.
    If you are not sure which one you copied, set the other as `META_APP_SECRET` too; MidiChat accepts either.
@@ -78,13 +81,15 @@ access on this path. If the dashboard asks for it, do it; it is a one-time docum
 
 On the webhooks section, each field has a **Test** button that sends a signed sample event to your
 callback. After a test on `messages`, your Vercel function log should show a line like
-`{"midichat_webhook":{"ignored:not_in_funnel":1}}`. A `401` instead means the wrong app secret is signing:
+`{"midichat_webhook":{"ignored:disabled":1}}` (any `ignored:` line means the signature verified). A `401` instead means the wrong app secret is signing:
 swap `IG_APP_SECRET` for the other one (step 2.3).
 
 ## 7. First real test, fenced
 
-1. Set `MIDICHAT_ALLOWLIST` to a test account's username (a second Instagram account you control), and
-   `MIDICHAT_ENABLED=true`. Redeploy. Now only that account is ever answered.
+1. Set `MIDICHAT_ALLOWLIST` to a test account's username (a second Instagram account you control; it needs no
+   role on the app, and it cannot be the account that sends the replies), and `MIDICHAT_ENABLED=true`. Redeploy.
+   Now only that account is ever answered. (If you do add it as an Instagram tester in App roles, accept the
+   invite from a desktop browser at `instagram.com/accounts/manage_access/`; the phone app does not show it.)
 2. Set up an automation on one post ([OPERATE.md](OPERATE.md)):
    `midichat set --post latest --link https://example.com/your-page`, read the preview, then run it again with
    `--yes` and the media id it showed.
@@ -95,6 +100,17 @@ swap `IG_APP_SECRET` for the other one (step 2.3).
 5. Clear `MIDICHAT_ALLOWLIST` and redeploy. You are live for everyone.
 
 Something not arriving? [DEPLOY.md](DEPLOY.md) has a troubleshooting table.
+
+## If you are moving from ManyChat or another DM tool
+
+Disconnect it from the Instagram account first (Meta Business Suite → Inbox settings / connected tools, and the
+account's *Apps and websites*). Instagram hands each conversation to one app; while the old tool still owns the
+thread, button taps meant for MidiChat fail with "not the thread owner".
+
+## Two silent stoppers
+
+- **The account must be public.** A private professional account receives no comment webhooks.
+- **Instagram's Hidden Words filter** removes comments before the API sees them. A reader whose keyword comment is filtered gets nothing; check the filter settings if a known commenter reports silence.
 
 ## What you should **not** do
 

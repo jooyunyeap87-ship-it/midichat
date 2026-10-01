@@ -13,8 +13,7 @@ production since 2026-09-21.
 - Guards: signature checks that fail closed, one reply per comment, kill switch, allowlist, STOP recorded
   before acknowledged, per-person and account-wide budgets, bounded retries, per-person lock, no open
   redirect, no reader text ever echoed.
-- 148 offline tests and an 83-mutant suite.
+- 149 offline tests and an 86-mutant suite.
 - Policy page templates (privacy, data deletion, terms) and a daily health cron.
 
-Not included (on purpose, for v1): the mailing-list capture, Google Sheets export and the operator's
-Mac-side pump that the original deployment uses; multi-tenant support.
+Not included in v1, on purpose: email capture, spreadsheet export, multi-tenant support.

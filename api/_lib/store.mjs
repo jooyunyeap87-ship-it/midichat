@@ -62,7 +62,7 @@ export function createMemoryStore(clock = () => Date.now()) {
       const e = live(key);
       const list = e ? JSON.parse(e.v) : [];
       list.push(value);
-      data.set(key, { v: JSON.stringify(list), exp: e ? e.exp : exp(ttlSec) });
+      data.set(key, { v: JSON.stringify(list), exp: ttlSec ? exp(ttlSec) : e ? e.exp : null }); // a TTL on push always refreshes
       return list.length;
     },
     async pushMany(key, values) {
@@ -143,7 +143,7 @@ export function createUpstashStore({ url, token, fetchImpl = fetch, timeoutMs = 
     },
     async push(key, value, ttlSec) {
       const n = Number(await cmd('RPUSH', key, JSON.stringify(value)));
-      if (n === 1 && ttlSec) await cmd('EXPIRE', key, ttlSec);
+      if (ttlSec) await cmd('EXPIRE', key, ttlSec); // refreshed on every push: an index must outlive what it points at
       return n;
     },
     async pushMany(key, values) {

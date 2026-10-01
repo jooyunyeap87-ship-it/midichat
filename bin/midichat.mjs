@@ -142,7 +142,7 @@ export async function main(argv, io = {}) {
 
   let a;
   try {
-    a = parseArgs(argv, { booleans: ['yes', 'cancel', 'all-comments', 'keyword-only', 'reset-wording', 'dry-run'], multi: ['keyword'] });
+    a = parseArgs(argv, { booleans: ['yes', 'cancel', 'all-comments', 'keyword-only', 'reset-wording'], multi: ['keyword'] });
   } catch (e) {
     return say(0, { ok: false, error: e.message });
   }

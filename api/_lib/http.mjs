@@ -218,13 +218,14 @@ export async function cronHealth(request, deps) {
   try {
     bound = (await bindNextPost(deps)).bound || null; // a waiting next-post automation attaches here too
   } catch { /* the webhook attaches it on the first comment anyway */ }
-  if (!deps.config.enabled) return json(200, { ok: true, enabled: false, bound });
+  const enabled = deps.config.enabled;
   try {
-    await deps.ig.whoami();
-    return json(200, { ok: true, enabled: true, bound });
+    await deps.ig.whoami(); // checked whether or not the funnel is switched on: a token dies during setup too
+    return json(200, { ok: true, enabled, bound });
   } catch (e) {
+    if (e?.message === 'instagram: not configured') return json(200, { ok: true, enabled, configured: false, bound });
     await deps.report.failure('messaging_token_unhealthy', { code: e?.code, status: e?.status, error: e?.message });
-    return json(200, { ok: false, bound });
+    return json(200, { ok: false, enabled, bound });
   }
 }
 

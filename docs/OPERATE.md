@@ -7,7 +7,7 @@ your deployment. It needs Node 20+ and nothing else.
 # once: tell it where the server is
 export MIDICHAT_URL=https://your-deployment.vercel.app
 export MIDICHAT_ADMIN_SECRET=...        # the same value as on Vercel
-# or put those two lines in ~/.midichat/env (KEY=VALUE) and forget about them
+# or put those two lines in ~/.midichat/env (KEY=VALUE) and forget about them; --env FILE on any command reads another file
 
 alias midichat="node /path/to/midichat/bin/midichat.mjs"   # or: npm link
 ```
@@ -48,7 +48,7 @@ link, so a post uploaded in between cannot take the automation by surprise.
 | `--all-comments` | Every top-level comment on the post gets the DM, not only the keyword. One DM per person per post (more only if they use the keyword). Use for a campaign; `--keyword-only` switches back |
 | `--gate hard\|off\|default` | Follow first (default), link for everyone, or back to the account-wide `MIDICHAT_GATE` |
 | `--label T` | A short name so reports read well |
-| `--opener T` `--link-line T` | The opening message and the line above the link button (up to 600 characters each) |
+| `--opener T` `--link-line T` | The opening message and the line above the link button (up to 600 characters each; the opener applies in `button` mode, the default) |
 | `--send-button T` `--followed-button T` `--link-button T` | The three button labels (20 characters max, Meta's limit) |
 | `--reset-wording` | All five back to the default wording |
 | `--yes` | Really do it |
@@ -84,7 +84,7 @@ missing) · `3` refused or failed, with `error` or `errors` saying why in plain 
 
 Because the CLI is a plain command with JSON out, any agent can operate the funnel:
 
-- **Hermes / Kanji**: [`docs/agents/hermes/SKILL.md`](agents/hermes/SKILL.md) is a complete skill: it turns
+- **Hermes** ([hermes-agent](https://github.com/nousresearch/hermes-agent)): [`docs/agents/hermes/SKILL.md`](agents/hermes/SKILL.md) is a complete skill: it turns
   "on my next post, when people comment LINK send them this guide" into the commands above, previews, and
   waits for the human's "go" before adding `--yes`.
 - **Claude Code**: [`docs/agents/claude-code/SKILL.md`](agents/claude-code/SKILL.md), the same procedure as

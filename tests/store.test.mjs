@@ -43,7 +43,9 @@ test('Upstash: values are JSON, TTLs ride on the command, setNX is one atomic SE
   assert.equal(await s.incr('n', 10), 2);
   assert.equal(r.calls.at(-1)[0], 'INCR');
   await s.push('l', 'one', 5);
+  assert.deepEqual(r.calls.at(-1), ['EXPIRE', 'l', 5]);
   await s.push('l', 'two', 5);
+  assert.deepEqual(r.calls.at(-1), ['EXPIRE', 'l', 5], 'the TTL is refreshed on every push');
   assert.deepEqual(await s.list('l'), ['one', 'two']);
   assert.deepEqual(await s.list('l', 1), ['one']);
   await s.listRemove('l', 'one');

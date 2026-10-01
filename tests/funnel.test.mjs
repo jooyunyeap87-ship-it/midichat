@@ -431,6 +431,19 @@ test('a data-deletion request removes every trace of the person, including today
   assert.deepEqual(await eraseUser(READER, d), { ok: true, erased: false });
 });
 
+test('GUARD erasure index: a returning reader\'s index outlives their newest conversation', async () => {
+  const d = await makeDeps();
+  await handleEvent(comment(), d);
+  d.clock.advance(360 * 24 * HOUR); // almost a year later they ask about another post
+  const media2 = '18000000000000222';
+  await registerPost({ media_id: media2, article_url: ARTICLE }, d);
+  await handleEvent(comment({ mediaId: media2 }), d);
+  d.clock.advance(10 * 24 * HOUR); // the index from the first comment would have expired by now
+  assert.ok(await d.store.get(keys.conv(READER, media2)), 'the conversation is still here');
+  assert.deepEqual(await eraseUser(READER, d), { ok: true, erased: true });
+  assert.equal(await d.store.get(keys.conv(READER, media2)), null, 'and erasure found it through the index');
+});
+
 test('erasure is complete for a heavy user (60 posts) and even after the user record itself has expired', async () => {
   const d = await makeDeps();
   d.config.dailyOpenerLimit = 1000;

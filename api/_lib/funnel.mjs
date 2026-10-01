@@ -238,7 +238,7 @@ async function commentLocked(ev, post, deps, { explicit = true } = {}) {
 
     const user = existing || { igsid, first_seen: now() };
     user.username = ev.from.username || user.username || null;
-    if (!conv) await store.push(keys.userConvs(igsid), ev.mediaId, TTL.index);
+    if (!conv) await store.push(keys.userConvs(igsid), ev.mediaId, TTL.index); // GUARD (erasure index): refreshed by every push, so it outlives every conversation it names
     conv = conv || { igsid, media_id: ev.mediaId, created_at: now(), false_claims: 0, checks: [] };
     conv.comment_id = ev.commentId;
 

@@ -8,7 +8,7 @@ network.
 api/
   webhook.mjs            GET: Meta's handshake · POST: signed events        → _lib/http.mjs
   r.mjs                  GET /r/<id>: count the click, 302 to the link
-  admin/automations.mjs  signed: set/preview/on/off/next/report/status/tick (the CLI)
+  admin/automations.mjs  signed: media/preview/set/on/off/next_*/report/status/tick (the CLI)
   admin/posts.mjs        signed: a publishing pipeline registers media → link
   admin/erase.mjs        signed: data-deletion request for one user
   cron/health.mjs        daily: token alive? next-post automation waiting?
@@ -22,7 +22,7 @@ api/
     http.mjs             Request → Response, builds deps from env            I/O
     ig.mjs store.mjs report.mjs config.mjs                                   the only network / env
 bin/midichat.mjs         the operator CLI (signs admin calls)
-tests/                   144 tests, no network; mutate.mjs deletes each guard and demands a failure
+tests/                   149 tests, no network; mutate.mjs deletes each guard and demands a failure
 ```
 
 ## The flow
@@ -61,20 +61,20 @@ Per person, key `user:<igsid>`: username, `has_messaged` (Meta's "user consent" 
 | `reply:<comment_id>` | claim marker: this comment has been answered | 8 days |
 | `evt:<hash(mid)>` | claim marker: this DM event has been handled | 3 days (Meta retries for 36 h) |
 | `user:<igsid>`, `conv:<igsid>:<media_id>` | see above | 90 days since last interaction |
-| `uconvs:<igsid>` | index: every post this person asked about (erasure walks it, so it outlives the records) | 1 year |
+| `uconvs:<igsid>` | index: every post this person asked about (erasure walks it; its TTL is refreshed on every push so it outlives the records) | 1 year since last conversation |
 | `link:<id>`, `clicks:<id>`, `clickn:<id>` | the redirect target; a list of `{at}` (first 500); a counter | 1 year |
 | `rate:<igsid>:<day>`, `rate:global:<day>`, `chk:<igsid>:<day>`, `tries:<kind>:<event>`, `lock:<igsid>` | budgets, attempt counts, the per-person lock | 2 days / 2 days / 2 days / 3 days / 25 s |
 | `automation:next`, `automation:last_bound`, `lock:bind-next`, `bind:tried:<media>`, `bind:old:<media>` | the next-post automation and its binder | until used / 1 y / 30 s / 30 s / 1 day |
 | `stat:<media_id>:<kind>`, `posts` | per-post counters; the index of posts with an automation | 1 year / until trimmed (1000) |
 | `reported:<kind>` | report dedupe | 1 hour |
 
-Not stored, deliberately: comment text, DM text, names, profile pictures, follower counts, IP addresses,
-user agents. Logs carry outcome counts only.
+Not stored, deliberately: comment text, DM text, display names, profile pictures, follower counts, IP addresses,
+user agents. Logs carry outcome counts; failure lines add Meta error codes and comment or media ids, never user ids, usernames or text.
 
 ## Guards
 
 The things that must never regress, each with a test, and each deleted in turn by `tests/mutate.mjs` to
-prove the test bites (`npm run mutate`, 83 mutants):
+prove the test bites (`npm run mutate`, 86 mutants):
 
 - **Signature.** An unsigned or wrongly signed webhook is rejected before it is parsed, logged or stored.
   Admin calls are HMAC-SHA256 over `"<timestamp>.<body>"`, replay-bound to five minutes. Both fail closed

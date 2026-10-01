@@ -40,7 +40,7 @@ When someone emails the address on `/data-deletion`, find their Instagram-scoped
 midichat erase --igsid 9900000000000001
 ```
 
-It removes the user record, every conversation, link and click of theirs, and today's counters.
+It removes the user record, every conversation, link and click of theirs, and their rate counters for the last three days.
 
 To find the Instagram-scoped id from a username, list the account's conversations with the messaging token
 (the person has messaged you, or the funnel would hold nothing about them):
@@ -50,5 +50,5 @@ curl -s "https://graph.instagram.com/v26.0/me/conversations?platform=instagram&f
 ```
 
 and match the username in `participants`; the other participant's `id` is the IG-scoped id. MidiChat never
-logs ids, by design, so this lookup is the way. Records also expire by themselves after 90 days, which keeps
+logs Instagram user ids, by design, so this lookup is the way. Records also expire by themselves after 90 days, which keeps
 deletion requests rare.

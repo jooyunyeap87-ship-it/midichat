@@ -14,14 +14,14 @@ touches sending gets in without a test and a mutant".
   Keep it that way; inject what you need through `deps`.
 - **Nothing a reader writes is ever echoed.** Comment and DM text is compared, not interpolated. Keep that
   property; there is a test for it.
-- **No personal data in logs or reports.** Outcome counts and Meta error codes only.
+- **No personal data in logs or reports.** Outcome counts, Meta error codes and comment or media ids only; never user ids, usernames or text.
 - **Secrets are read in `api/_lib/config.mjs` and nowhere else.** A test enforces it.
 
 ## Running the suite
 
 ```bash
-npm test             # 148 tests, no network, about a second
-npm run mutate       # 83 mutants on a throwaway copy, a few minutes
+npm test             # 149 tests, no network, about a second
+npm run mutate       # 86 mutants on a throwaway copy, a few minutes
 npm run check:pages  # placeholders in the policy pages
 ```
 

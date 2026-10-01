@@ -141,4 +141,7 @@ test('a refusal from the server is exit 3 with its errors passed through', async
   assert.match(h.last().errors[0], /limit is 20/);
   assert.equal(await h.run(['launch']), 3);
   assert.match(h.last().error, /usage/);
+  const g = harness();
+  assert.equal(await g.run(['set', '--post', '18000000000000102', '--link', 'https://example.com/a', '--yes', '--dry-run']), 3, 'there is no dry run: a flag that does nothing must not look like a safety net');
+  assert.equal(g.calls.length, 0, 'refused before anything was sent');
 });

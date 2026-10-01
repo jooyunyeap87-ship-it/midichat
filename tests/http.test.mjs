@@ -166,8 +166,16 @@ test('the health cron needs its secret, reports a dead token, and attaches a wai
   assert.match(d.notices[0], /next-post automation is now on/);
 
   d.ig.profileError = Object.assign(new Error('Error validating access token'), { code: 190, status: 400 });
-  assert.deepEqual(await (await cronHealth(new Request(BASE + '/api/cron/health', auth), d)).json(), { ok: false, bound: null });
+  assert.deepEqual(await (await cronHealth(new Request(BASE + '/api/cron/health', auth), d)).json(), { ok: false, enabled: true, bound: null });
   assert.equal(d.reports[0].kind, 'messaging_token_unhealthy');
+  const off = await makeDeps({ env: { MIDICHAT_ENABLED: undefined } });
+  off.ig.profileError = Object.assign(new Error('Error validating access token'), { code: 190, status: 400 });
+  assert.deepEqual(await (await cronHealth(new Request(BASE + '/api/cron/health', auth), off)).json(), { ok: false, enabled: false, bound: null }, 'a dead token is reported during setup too');
+  assert.equal(off.reports[0].kind, 'messaging_token_unhealthy');
+  const unconfigured = await makeDeps({ env: { MIDICHAT_ENABLED: undefined } });
+  unconfigured.ig.whoami = async () => { throw new Error('instagram: not configured'); };
+  assert.deepEqual(await (await cronHealth(new Request(BASE + '/api/cron/health', auth), unconfigured)).json(), { ok: true, enabled: false, configured: false, bound: null });
+  assert.equal(unconfigured.reports.length, 0, 'no token yet is not a dead token');
 });
 
 // ---- reporter ---------------------------------------------------------------------------------------------------------
