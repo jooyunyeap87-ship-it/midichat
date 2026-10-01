@@ -1,0 +1,8 @@
+tests
+docs
+bin
+README.md
+CHANGELOG.md
+CONTRIBUTING.md
+SECURITY.md
+.env.example

@@ -1,0 +1,13 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/r/:id", "destination": "/api/r?id=:id" }
+  ],
+  "redirects": [
+    { "source": "/api/_lib/:path*", "destination": "/", "permanent": false }
+  ],
+  "crons": [
+    { "path": "/api/cron/health", "schedule": "0 14 * * *" }
+  ]
+}

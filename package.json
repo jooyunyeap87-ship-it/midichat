@@ -1,0 +1,32 @@
+{
+  "name": "midichat",
+  "version": "0.1.0",
+  "description": "Comment-to-DM for Instagram: a reader comments a keyword, gets a DM, follows, and receives your link. Self-hosted on Vercel, no dependencies.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "midichat": "bin/midichat.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "mutate": "node tests/mutate.mjs",
+    "check:pages": "node tests/check-pages.mjs",
+    "check": "npm test && npm run check:pages"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/powderfirm-ship-it/midichat"
+  },
+  "keywords": [
+    "instagram",
+    "comment-to-dm",
+    "instagram-automation",
+    "meta-graph-api",
+    "vercel",
+    "upstash"
+  ]
+}
