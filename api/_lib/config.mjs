@@ -21,9 +21,12 @@ export function loadConfig(env = process.env) {
   // On Vercel the production URL is known without configuration.
   const baseUrl = (env.MIDICHAT_BASE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : ''))
     .replace(/\/+$/, '');
+  const baseUrlOk = /^https:\/\/[^/\s]+(?:\/[^\s]*)?$/.test(baseUrl);
   return {
-    // SAFE BY DEFAULT: nothing is ever sent unless this is exactly "true".
-    enabled: env.MIDICHAT_ENABLED === 'true',
+    // SAFE BY DEFAULT: nothing is ever sent unless this is exactly "true", and never with a link that cannot be opened.
+    enabled: env.MIDICHAT_ENABLED === 'true' && baseUrlOk,
+    wantsEnabled: env.MIDICHAT_ENABLED === 'true',
+    baseUrlOk,
     // While testing: only these IG-scoped ids / usernames are ever answered. Empty = everyone.
     allowlist: new Set(list(env.MIDICHAT_ALLOWLIST).map((s) => s.toLowerCase().replace(/^@/, ''))),
     gate,

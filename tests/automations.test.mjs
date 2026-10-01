@@ -117,17 +117,28 @@ test('GUARD per-post gate "hard" holds even when the global gate is soft', async
   assert.ok(!allText(d.ig).includes('/r/'));
 });
 
-test('per-post keywords: an emoji on the post replaces the account emoji; a word works alongside it', async () => {
-  const d = await makeDeps({ env: { MIDICHAT_KEYWORDS: '✳️' } });
+test("GUARD per-post keywords replace the account's, words and emoji alike; the preview warns when nothing can trigger", async () => {
+  const d = await makeDeps({ env: { MIDICHAT_KEYWORDS: 'LINK,\u2733\uFE0F' } });
   await registerPost({ media_id: MEDIA, keywords: ['🔥'] }, d);
-  assert.equal((await handleEvent(comment({ text: '✳️' }), d)).reason, 'no_keyword');
+  assert.equal((await handleEvent(comment({ text: '\u2733\uFE0F' }), d)).reason, 'no_keyword', 'the account emoji is replaced');
+  assert.equal((await handleEvent(comment({ text: 'link' }), d)).reason, 'no_keyword', 'and so is the account word');
   assert.equal((await handleEvent(comment({ text: 'yes 🔥' }), d)).outcome, 'sent');
-  const e = await makeDeps({ env: { MIDICHAT_KEYWORDS: '✳️' } });
-  await registerPost({ media_id: MEDIA, keywords: ['DEAL'] }, e);
-  assert.equal((await handleEvent(comment({ text: 'deal' }), e)).outcome, 'sent');
-  const f = await makeDeps({ env: { MIDICHAT_KEYWORDS: '✳️' } });
-  await registerPost({ media_id: MEDIA, keywords: ['DEAL'] }, f);
-  assert.equal((await handleEvent(comment({ text: '✳️' }), f)).outcome, 'sent');
+  assert.deepEqual((await ok(d, { action: 'preview', media_id: MEDIA, config: {} })).preview.keywords, ['🔥']);
+  const e = await makeDeps({ env: { MIDICHAT_KEYWORDS: undefined } });
+  const p = await ok(e, { action: 'preview', media_id: MEDIA, config: {} });
+  assert.match(p.preview.warning, /nothing will trigger/);
+  assert.equal((await ok(e, { action: 'preview', media_id: MEDIA, config: { trigger: 'all' } })).preview.warning, undefined);
+});
+
+test('status carries the recent failure lines, so a dead token is visible without a webhook', async () => {
+  const d = await makeDeps();
+  const { createReporter } = await import('../api/_lib/report.mjs');
+  const r = createReporter({ webhookUrl: '', store: d.store, log: { error() {}, log() {} }, fetchImpl: () => { throw new Error('no webhook'); } });
+  await r.failure('messaging_token_unhealthy', { code: 190 });
+  const s = await ok(d, { action: 'status' });
+  assert.equal(s.recent_failures.length, 1);
+  assert.match(s.recent_failures[0].line, /messaging_token_unhealthy/);
+  assert.equal(s.recent_failures[0].kind, 'messaging_token_unhealthy');
 });
 
 function mediaAround(d) {

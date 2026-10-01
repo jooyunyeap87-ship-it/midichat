@@ -155,8 +155,9 @@ export function previewMessages(post, config) {
   const gate = post.gate || config.gate;
   const shape = config.firstMessage === 'button' ? 'button' : 'text';
   const link = linkMessage(C, shape, `${config.baseUrl}/r/…`, copy.link_line, copy);
-  const words = post.keywords?.length ? post.keywords : config.words;
-  const emojis = post.emojis?.length ? post.emojis : config.emojis;
+  const own = post.keywords?.length || post.emojis?.length; // a post's keywords replace the account's (funnel.mjs triggersFor)
+  const words = own ? post.keywords || [] : config.words;
+  const emojis = own ? post.emojis || [] : config.emojis;
   const gateText = {
     off: 'off: the link goes to everyone who comments',
     soft: 'soft: asks for the follow, but sends the link either way',
@@ -168,8 +169,10 @@ export function previewMessages(post, config) {
       { when: 'they tap it but do not follow yet', ...templateOf(followPrompt(C, shape, '0', 'not_yet', copy)) },
       { when: 'they follow and tap again', ...templateOf(link), opens: post.article_url || null },
     ];
+  const keywords = [...emojis, ...words];
   return {
-    keywords: [...emojis, ...words],
+    keywords,
+    ...(post.trigger !== 'all' && !keywords.length ? { warning: 'no keyword anywhere (MIDICHAT_KEYWORDS or --keyword): nothing will trigger on this post' } : {}),
     trigger: post.trigger === 'all'
       ? 'every comment on this post gets the DM (replies to comments excluded; one DM per person, more only if they use the keyword)'
       : 'only comments with the keyword',
@@ -180,6 +183,7 @@ export function previewMessages(post, config) {
 
 /** Who the funnel will actually answer right now, so a preview never over-promises. */
 export function liveFor(config) {
+  if (config.wantsEnabled && !config.baseUrlOk) return 'nobody yet: MIDICHAT_BASE_URL is not an https URL, so no link could be sent';
   if (!config.enabled) return 'nobody yet: the funnel is switched off (MIDICHAT_ENABLED)';
   if (config.allowlist.size) return `only ${[...config.allowlist].map((a) => (/^\d+$/.test(a) ? a : '@' + a)).join(', ')} (MIDICHAT_ALLOWLIST)`;
   return 'everyone who comments the keyword';
@@ -301,6 +305,7 @@ export async function report(deps, mediaId = null) {
     next: (await store.get(keys.automationNext)) || null,
     last_bound: (await store.get(keys.lastBound)) || null,
     live_for: liveFor(deps.config),
+    recent_failures: (await store.list(keys.failures)).slice(-10), // what went wrong lately, newest last
   };
 }
 

@@ -178,6 +178,7 @@ export const keys = {
   globalRate: (day) => `rate:global:${day}`,
   rate: (igsid, day) => `rate:${igsid}:${day}`,
   reported: (kind) => `reported:${kind}`,
+  failures: 'failures', // the last lines, for `midichat status`: the record when no webhook is configured
   // Per-post automations (automations.mjs)
   posts: 'posts', // every media id that has had an automation, for lists and reports
   automationNext: 'automation:next', // { config, armed_at }: the automation waiting for the next post

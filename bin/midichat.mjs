@@ -55,7 +55,10 @@ export function parseArgs(argv, { booleans = [], multi = [] } = {}) {
     if (!a.startsWith('--')) { out._.push(a); continue; }
     let [key, val] = a.slice(2).split(/=(.*)/s);
     if (val === undefined && !booleans.includes(key) && i + 1 < argv.length && !argv[i + 1].startsWith('--')) val = argv[++i];
-    if (booleans.includes(key)) val = true;
+    if (booleans.includes(key)) {
+      if (val !== undefined) throw new Error(`--${key} takes no value`); // --yes=false must not mean yes
+      val = true;
+    }
     if (val === undefined) throw new Error(`--${key} needs a value`);
     if (multi.includes(key)) (out[key] ||= []).push(val);
     else out[key] = val;
@@ -64,13 +67,18 @@ export function parseArgs(argv, { booleans = [], multi = [] } = {}) {
 }
 
 export function loadCliConfig(env, envFile) {
-  let fileVars = {};
-  const path = envFile || (existsSync(join(homedir(), '.midichat', 'env')) ? join(homedir(), '.midichat', 'env') : null);
-  if (path) {
-    try { fileVars = readEnvFile(path); } catch { fileVars = {}; }
+  // An explicit --env FILE is the only source (a stray export for another account must not win), and it must be readable.
+  let vars;
+  if (envFile) {
+    try { vars = readEnvFile(envFile); } catch { return null; }
+  } else {
+    const dflt = join(homedir(), '.midichat', 'env');
+    let fileVars = {};
+    if (existsSync(dflt)) { try { fileVars = readEnvFile(dflt); } catch { fileVars = {}; } }
+    vars = { MIDICHAT_URL: env.MIDICHAT_URL || fileVars.MIDICHAT_URL, MIDICHAT_ADMIN_SECRET: env.MIDICHAT_ADMIN_SECRET || fileVars.MIDICHAT_ADMIN_SECRET };
   }
-  const url = (env.MIDICHAT_URL || fileVars.MIDICHAT_URL || '').replace(/\/+$/, '');
-  const secret = env.MIDICHAT_ADMIN_SECRET || fileVars.MIDICHAT_ADMIN_SECRET || '';
+  const url = String(vars.MIDICHAT_URL || '').replace(/\/+$/, '');
+  const secret = String(vars.MIDICHAT_ADMIN_SECRET || '');
   if (!url.startsWith('https://') || secret.length < 16) return null;
   return { url, secret };
 }
@@ -84,6 +92,7 @@ async function postSigned(cfg, path, payload, { fetchImpl, now }) {
       method: 'POST', body,
       headers: { 'Content-Type': 'application/json', 'X-MidiChat-Timestamp': String(ts), 'X-MidiChat-Signature': sign(cfg.secret, ts, body) },
       signal: AbortSignal.timeout(20_000),
+      redirect: 'error', // a signed request is never re-sent to wherever a redirect points
     });
   } catch (e) {
     return [0, { error: e?.name || 'network' }];

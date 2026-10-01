@@ -38,10 +38,10 @@ Vercel project → **Settings → Environment Variables**. Mark everything in th
 | `MIDICHAT_FIRST_MESSAGE` | | `button` (default, tested live) · `text` · `quick_reply` (not recommended: a chip on a private reply renders but cannot be tapped) |
 | `MIDICHAT_RICH_DM` | | Buttons in the follow-up DMs. Default on; `false` sends plain text |
 | `MIDICHAT_DAILY_GLOBAL_LIMIT` | | Prompts per day across everyone. Default 400 |
-| `MIDICHAT_BASE_URL` | | Optional on Vercel (the production URL is used). Set it if you serve from a custom domain or another host |
+| `MIDICHAT_BASE_URL` | | Optional on Vercel (the production URL is used). Set it if you serve from a custom domain or another host. Must be an `https://` URL: with anything else nothing is sent, and `midichat status` says so |
 | `MIDICHAT_ADMIN_SECRET` | yes | 32+ random characters (the server refuses fewer than 16). The same value goes in the CLI's environment ([OPERATE.md](OPERATE.md)) |
 | `CRON_SECRET` | yes | Vercel sends it to the daily cron route |
-| `MIDICHAT_REPORT_WEBHOOK_URL` | yes | Optional. A Slack incoming webhook or a Discord webhook URL for failure lines (one per kind per hour) and notices |
+| `MIDICHAT_REPORT_WEBHOOK_URL` | yes | Optional. A Slack incoming webhook or a Discord webhook URL for failure lines (one per kind per hour) and notices. Without it, the last 50 failure lines are still kept and shown by `midichat status` |
 
 Generate secrets with `openssl rand -hex 32`.
 

@@ -22,7 +22,7 @@ api/
     http.mjs             Request → Response, builds deps from env            I/O
     ig.mjs store.mjs report.mjs config.mjs                                   the only network / env
 bin/midichat.mjs         the operator CLI (signs admin calls)
-tests/                   149 tests, no network; mutate.mjs deletes each guard and demands a failure
+tests/                   158 tests, no network; mutate.mjs deletes each guard and demands a failure
 ```
 
 ## The flow
@@ -67,6 +67,7 @@ Per person, key `user:<igsid>`: username, `has_messaged` (Meta's "user consent" 
 | `automation:next`, `automation:last_bound`, `lock:bind-next`, `bind:tried:<media>`, `bind:old:<media>` | the next-post automation and its binder | until used / 1 y / 30 s / 30 s / 1 day |
 | `stat:<media_id>:<kind>`, `posts` | per-post counters; the index of posts with an automation | 1 year / until trimmed (1000) |
 | `reported:<kind>` | report dedupe | 1 hour |
+| `failures` | the last 50 failure lines, shown by `midichat status` | until trimmed |
 
 Not stored, deliberately: comment text, DM text, display names, profile pictures, follower counts, IP addresses,
 user agents. Logs carry outcome counts; failure lines add Meta error codes and comment or media ids, never user ids, usernames or text.
@@ -74,7 +75,7 @@ user agents. Logs carry outcome counts; failure lines add Meta error codes and c
 ## Guards
 
 The things that must never regress, each with a test, and each deleted in turn by `tests/mutate.mjs` to
-prove the test bites (`npm run mutate`, 86 mutants):
+prove the test bites (`npm run mutate`, 98 mutants):
 
 - **Signature.** An unsigned or wrongly signed webhook is rejected before it is parsed, logged or stored.
   Admin calls are HMAC-SHA256 over `"<timestamp>.<body>"`, replay-bound to five minutes. Both fail closed
@@ -102,8 +103,13 @@ prove the test bites (`npm run mutate`, 86 mutants):
   overwrite; the operator's settings win over a publishing pipeline's; the next-post automation binds only a
   post published after it was armed, the earliest such post, once, under a lock; lookups are throttled to one
   per post per 30 s; redeliveries while waiting are capped.
-- **The CLI.** Nothing goes live without `--yes`; with `--yes` only the previewed media id is accepted;
-  `on` previews first; shortcodes match exactly; an insecure URL or a short secret is "not configured".
+- **The CLI.** Nothing goes live without `--yes` (and `--yes=false` is refused, not read as yes); with `--yes`
+  only the previewed media id is accepted; `on` previews first; shortcodes match exactly; an insecure URL or a
+  short secret is "not configured"; an explicit `--env` file is the only source; a signed request never follows
+  a redirect.
+- **Configuration.** The base URL must be `https://` or nothing is sent; a post's own keywords replace the
+  account's; failures are kept for `status` even with no webhook, and a webhook post that fails releases the
+  hourly dedupe.
 
 ## Admin signing scheme
 

@@ -4,8 +4,8 @@
 button, follows you, and receives your link. The follow is checked with Instagram, not taken on trust.
 
 [![tests](https://github.com/powderfirm-ship-it/midichat/actions/workflows/test.yml/badge.svg)](https://github.com/powderfirm-ship-it/midichat/actions/workflows/test.yml)
-![149 tests, no network](https://img.shields.io/badge/tests-149%20offline-2ea44f)
-![86 mutants killed](https://img.shields.io/badge/mutation%20suite-86%2F86-2ea44f)
+![158 tests, no network](https://img.shields.io/badge/tests-158%20offline-2ea44f)
+![98 mutants killed](https://img.shields.io/badge/mutation%20suite-98%2F98-2ea44f)
 ![zero dependencies](https://img.shields.io/badge/dependencies-0-2ea44f)
 ![MIT](https://img.shields.io/badge/license-MIT-blue)
 
@@ -34,8 +34,8 @@ reminds, never sends a second DM on a schedule. Readers can reply STOP at any ti
   browser automation, it never asks for your Instagram password.
 - **Nothing to install.** Vercel functions and static pages, plain `.mjs`, zero npm dependencies. Fork,
   deploy, connect a database, set the variables.
-- **Tested the way a thing that sends messages as you should be.** 149 tests run offline in under a second
-  (a test that reaches the real network fails). Then `npm run mutate` deletes each of 86 safety guards in
+- **Tested the way a thing that sends messages as you should be.** 158 tests run offline in under a second
+  (a test that reaches the real network fails). Then `npm run mutate` deletes each of 98 safety guards in
   turn, one at a time, and demands that a test fails. The signature check, the one-reply-per-comment claim,
   the follow gate, the kill switch, the budgets, the STOP handling: every one has a mutant that dies.
 - **Honest about Meta.** What works on Standard Access for your own account, what needs App Review, and
@@ -115,7 +115,7 @@ with every safety guard proven by a mutant.
 | Trigger | comment webhook, seconds | comment webhook | polling | polling every 15 minutes | webhook |
 | Follow check with Instagram | **yes**, link only on a verified follow | yes, optional | no ("can't be done"; it can) | no | yes |
 | Dependencies | **0** | Next.js, Prisma, BullMQ, Auth.js, … | Workers stack | n/a | n/a |
-| Tests | 149 offline + an 86-mutant suite | not stated in the README | keyword / state / idempotency | n/a | n/a |
+| Tests | 158 offline + an 98-mutant suite | not stated in the README | keyword / state / idempotency | n/a | n/a |
 | Next-post binding, all-comments campaigns, per-post wording | yes | campaigns and templates | campaigns | per post | yes |
 | Several accounts | no (one deployment per account you own) | yes, workspaces and roles | no | via their profiles | yes |
 | Inbox, public replies, story replies | no | yes | no | reply monitoring | yes |
@@ -174,6 +174,9 @@ asks and delivers anyway; `off` sends the link in the first message.
 and the three button labels, per post or as the default in `api/_lib/copy.mjs`. The "follow first" message is fixed per post so the
 promise in it stays honest. Buttons are 20 characters (Meta's limit); the CLI tells you if you go over.
 
+**Do I need the report webhook?** No. `midichat status` shows the last failure lines (a dead token, a refused
+message) even with none configured. The webhook just brings them to you.
+
 **Can it reply to every comment, not only the keyword?** Per post, yes: `--all-comments`. Replies inside
 comment threads are skipped and each person gets one DM per post, more only if they use the keyword.
 
@@ -202,7 +205,7 @@ that is not delivered. [docs/ACCESS-LEVELS.md](docs/ACCESS-LEVELS.md) quotes the
 ## Development
 
 ```bash
-npm test             # 149 tests, no network, about a second
+npm test             # 158 tests, no network, about a second
 npm run mutate       # delete each guard in turn on a copy; every mutant must die (a few minutes)
 npm run check:pages  # no {{PLACEHOLDER}} left in the policy pages
 ```

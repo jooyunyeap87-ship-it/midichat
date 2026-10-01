@@ -7,7 +7,8 @@ your deployment. It needs Node 20+ and nothing else.
 # once: tell it where the server is
 export MIDICHAT_URL=https://your-deployment.vercel.app
 export MIDICHAT_ADMIN_SECRET=...        # the same value as on Vercel
-# or put those two lines in ~/.midichat/env (KEY=VALUE) and forget about them; --env FILE on any command reads another file
+# or put those two lines in ~/.midichat/env (KEY=VALUE) and forget about them.
+# --env FILE on any command reads that file and nothing else (a stray export for another account cannot win)
 
 alias midichat="node /path/to/midichat/bin/midichat.mjs"   # or: npm link
 ```
@@ -34,7 +35,7 @@ link, so a post uploaded in between cannot take the automation by surprise.
 | Change the link, keyword or wording on a post | `midichat set --post <media_id> <only the changed flags> --yes` |
 | Pause a post's automation (always safe, immediate) | `midichat off --post …` |
 | Resume it (previews first) | `midichat on --post …` → `midichat on --post <media_id> --yes` |
-| What is running | `midichat status` |
+| What is running, and the last failures (a dead token shows here even with no report webhook) | `midichat status` |
 | How a post did | `midichat report [--post …]` |
 | Attach a waiting next-post automation now | `midichat tick` |
 | Honour a data-deletion request | `midichat erase --igsid <instagram-scoped id>` |
@@ -44,7 +45,7 @@ link, so a post uploaded in between cannot take the automation by surprise.
 | Flag | Meaning |
 |---|---|
 | `--link URL` | Where the button goes. **Required for a new automation.** |
-| `--keyword K` | Up to three, each a single word (2–20 letters/digits) or one emoji. Repeat the flag. Replaces the account-wide keywords on this post |
+| `--keyword K` | Up to three, each a single word (2–20 letters/digits) or one emoji. Repeat the flag. On this post they **replace** the account-wide keywords entirely, words and emoji alike; the preview shows the result, and warns if nothing could trigger |
 | `--all-comments` | Every top-level comment on the post gets the DM, not only the keyword. One DM per person per post (more only if they use the keyword). Use for a campaign; `--keyword-only` switches back |
 | `--gate hard\|off\|default` | Follow first (default), link for everyone, or back to the account-wide `MIDICHAT_GATE` |
 | `--label T` | A short name so reports read well |

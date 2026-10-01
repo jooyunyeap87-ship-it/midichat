@@ -67,11 +67,38 @@ test('comments that must be ignored: no keyword, our own account, an unmapped (o
   assert.equal(d.ig.calls.length, 0);
 });
 
-test('a post can carry its own keyword', async () => {
+test("a post can carry its own keyword, and it replaces the account's", async () => {
   const d = await makeDeps();
   await registerPost({ media_id: MEDIA, article_url: ARTICLE, keywords: ['ROYALTY'] }, d);
-  assert.equal((await handleEvent(comment({ text: 'link' }), d)).reason, 'no_keyword');
+  assert.equal((await handleEvent(comment({ text: 'link' }), d)).reason, 'no_keyword', 'the account word no longer fires here');
   assert.equal((await handleEvent(comment({ text: 'Royalty' }), d)).outcome, 'sent');
+});
+
+test('GUARD a switched-off post stops the button-tap path too, not only new comments', async () => {
+  const d = await makeDeps();
+  await handleEvent(comment(), d);
+  await registerPost({ media_id: MEDIA, active: false }, d);
+  d.ig.follows = true;
+  assert.equal((await handleEvent(tap(), d)).reason, 'no_post');
+  assert.equal(linksSent(d.ig).length, 0);
+});
+
+test('GUARD events for another account are ignored on both paths; the account\'s own id is "self" even with no username configured', async () => {
+  const d = await makeDeps({ env: { IG_USERNAME: undefined } });
+  assert.equal((await handleEvent(comment({ accountId: '17841499999999999' }), d)).reason, 'other_account');
+  assert.equal((await handleEvent(comment({ from: { id: ACCOUNT, username: '' } }), d)).reason, 'self');
+  await handleEvent(comment(), d);
+  assert.equal((await handleEvent(tap({ accountId: '17841499999999999' }), d)).reason, 'other_account');
+  assert.equal(d.ig.sent().length, 1);
+});
+
+test('GUARD nothing is sent when the base URL is not an https URL, and status says why', async () => {
+  for (const env of [{ MIDICHAT_BASE_URL: '', VERCEL_PROJECT_PRODUCTION_URL: undefined }, { MIDICHAT_BASE_URL: 'javascript:alert(1)//' }, { MIDICHAT_BASE_URL: 'http://plain.example' }]) {
+    const d = await makeDeps({ env });
+    assert.equal((await handleEvent(comment(), d)).reason, 'disabled', JSON.stringify(env));
+    assert.equal(d.ig.calls.length, 0);
+    assert.match((await import('../api/_lib/automations.mjs')).liveFor(d.config), /not an https URL/);
+  }
 });
 
 test('with no keyword configured anywhere nothing triggers; account keywords may be words or emoji', async () => {

@@ -13,6 +13,10 @@ import { bindNextPost, bump } from './automations.mjs';
 import { copyFor, followPrompt, linkMessage, parseArticlePayload } from './copy.mjs';
 
 const ignored = (reason) => ({ outcome: 'ignored', reason });
+/** A post's own keywords (words or emoji) replace the account's entirely; with none of its own, the account's apply. */
+export const triggersFor = (post, config) => (post?.keywords?.length || post?.emojis?.length
+  ? { words: post.keywords || [], emojis: post.emojis || [] }
+  : { words: config.words, emojis: config.emojis });
 /** A post may set its own gate ('hard' or 'off'); otherwise the account-wide MIDICHAT_GATE decides. */
 export const gateFor = (post, config) => (post?.gate === 'hard' || post?.gate === 'off' ? post.gate : config.gate);
 const day = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -129,7 +133,7 @@ async function bindForComment(ev, deps) {
   const armed = await store.get(keys.automationNext);
   if (!armed) return null;
   const c = armed.config || {};
-  const triggers = { words: c.keywords?.length ? c.keywords : config.words, emojis: c.emojis?.length ? c.emojis : config.emojis };
+  const triggers = triggersFor(c, config);
   const everyComment = c.trigger === 'all';
   const keyworded = matchKeyword(ev.text, triggers).matched;
   // GUARD (lookups): only a comment that would trigger the waiting automation is worth a call to Instagram.
@@ -181,10 +185,7 @@ export async function handleComment(ev, deps) {
     post = await store.get(keys.post(ev.mediaId));
   }
   if (!post || post.active === false) return ignored('no_post'); // old or unmapped post: nothing to send
-  const triggers = {
-    words: post.keywords?.length ? post.keywords : config.words,
-    emojis: post.emojis?.length ? post.emojis : config.emojis,
-  };
+  const triggers = triggersFor(post, config);
   const keyworded = matchKeyword(ev.text, triggers).matched;
   const everyComment = post.trigger === 'all'; // the per-campaign choice (automations.mjs)
   if (!everyComment && !keyworded) return ignored('no_keyword');

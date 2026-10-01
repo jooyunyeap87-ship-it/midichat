@@ -62,6 +62,16 @@ test('the admin signer pins a shared vector (the CLI is tested against the same 
   assert.equal(verifyAdminSignature(body, '1790000000000', expected, 'shared-vector-secret-0123456789', 1790000000000), true);
 });
 
+test('GUARD the server refuses a correctly signed admin call when the configured secret is short', () => {
+  const now = 1_790_000_000_000;
+  const body = Buffer.from('{"action":"status"}');
+  const weak = 'fifteen-chars-x';
+  assert.equal(weak.length, 15);
+  assert.equal(verifyAdminSignature(body, String(now), signAdmin(weak, now, body), weak, now), false);
+  const strong = 'sixteen-chars-xx';
+  assert.equal(verifyAdminSignature(body, String(now), signAdmin(strong, now, body), strong, now), true);
+});
+
 test('safeEqualString never accepts an empty value', () => {
   assert.equal(safeEqualString('abc', 'abc'), true);
   assert.equal(safeEqualString('abc', 'abd'), false);
@@ -119,7 +129,8 @@ test('config: keywords come from MIDICHAT_KEYWORDS, and there is no default word
   const some = loadConfig({ MIDICHAT_KEYWORDS: ' LINK , 🔥 ,bad word' });
   assert.deepEqual([some.words, some.emojis], [['LINK'], ['🔥']]);
   assert.equal(none.enabled, false, 'off unless exactly "true"');
-  assert.equal(loadConfig({ MIDICHAT_ENABLED: 'TRUE' }).enabled, false);
+  assert.equal(loadConfig({ MIDICHAT_ENABLED: 'TRUE', MIDICHAT_BASE_URL: 'https://x.example' }).enabled, false);
+  assert.equal(loadConfig({ MIDICHAT_ENABLED: 'true', MIDICHAT_BASE_URL: 'https://x.example' }).enabled, true);
   assert.equal(loadConfig({ IG_USERNAME: '@YourBrand' }).handle, '@yourbrand');
   assert.equal(loadConfig({ VERCEL_PROJECT_PRODUCTION_URL: 'midichat.vercel.app' }).baseUrl, 'https://midichat.vercel.app');
   assert.equal(loadConfig({ VERCEL_PROJECT_PRODUCTION_URL: 'x.vercel.app', MIDICHAT_BASE_URL: 'https://go.example.com/' }).baseUrl, 'https://go.example.com');

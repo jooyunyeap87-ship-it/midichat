@@ -20,8 +20,8 @@ touches sending gets in without a test and a mutant".
 ## Running the suite
 
 ```bash
-npm test             # 149 tests, no network, about a second
-npm run mutate       # 86 mutants on a throwaway copy, a few minutes
+npm test             # 158 tests, no network, about a second
+npm run mutate       # 98 mutants on a throwaway copy, a few minutes
 npm run check:pages  # placeholders in the policy pages
 ```
 

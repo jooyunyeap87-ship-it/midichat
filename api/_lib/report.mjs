@@ -10,6 +10,8 @@ function escapeMrkdwn(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+export const FAILURES_KEPT = 50;
+
 export function createReporter({ webhookUrl, store, fetchImpl = fetch, log = console }) {
   const recent = new Map(); // per-instance fallback for when the store itself is what failed
 
@@ -54,7 +56,11 @@ export function createReporter({ webhookUrl, store, fetchImpl = fetch, log = con
         }
         if (first) recent.set(kind, Date.now());
         if (!first) return;
-        await post(line);
+        try { // kept in the store so `midichat status` shows it: with no webhook, this is the record
+          const n = await store.push(keys.failures, { at: Date.now(), kind, line });
+          if (n > FAILURES_KEPT) await store.trim(keys.failures, FAILURES_KEPT);
+        } catch { /* the store is down: the log line is the record */ }
+        if (webhookUrl && !(await post(line))) await store.del(keys.reported(kind)).catch(() => {}); // not said: say it next time
       } catch {
         /* reporting is best effort */
       }

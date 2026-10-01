@@ -207,6 +207,22 @@ test('the webhook gets one line per failure kind per hour, escaped, with nothing
   await silent.failure('yet_another'); // the log line is the record; no network
 });
 
+test('a webhook post that fails releases the hourly dedupe, so the next occurrence is said; the lines are capped in the store', async () => {
+  const d = await makeDeps();
+  const { createReporter, FAILURES_KEPT } = await import('../api/_lib/report.mjs');
+  let fail = true;
+  const posts = [];
+  const r = createReporter({ webhookUrl: 'https://hooks.example/x', store: d.store, log: { error() {}, log() {} }, fetchImpl: async (u, i) => { posts.push(i); if (fail) throw new Error('down'); return new Response('ok'); } });
+  await r.failure('dm_send_failed');
+  fail = false;
+  await r.failure('dm_send_failed');
+  assert.equal(posts.length, 2, 'said again after the first attempt failed');
+  await r.failure('dm_send_failed');
+  assert.equal(posts.length, 2, 'then deduped for the hour');
+  for (let i = 0; i < FAILURES_KEPT + 20; i++) { d.clock.advance(61 * 60_000); await r.failure('dm_send_failed'); }
+  assert.equal((await d.store.list(keys.failures)).length, FAILURES_KEPT);
+});
+
 test('the reporter dedupes in memory when the store itself is down', async () => {
   const d = await makeDeps();
   const posts = [];

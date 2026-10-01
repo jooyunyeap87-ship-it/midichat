@@ -48,6 +48,34 @@ test('not configured: exit 2 and no request; a bad URL or a short secret count a
   }
 });
 
+test('GUARD --yes takes no value: --yes=false is refused, not treated as yes', async () => {
+  const h = harness();
+  assert.equal(await h.run(['set', '--post', '18000000000000102', '--link', 'https://example.com/a', '--yes=false']), 3);
+  assert.match(h.last().error, /takes no value/);
+  assert.equal(h.calls.length, 0);
+});
+
+test('a signed request is never re-sent to a redirect target', async () => {
+  const inits = [];
+  const fetchImpl = async (url, init) => { inits.push(init); return Response.json({ ok: true }); };
+  await main(['status'], { env: { MIDICHAT_URL: URL_, MIDICHAT_ADMIN_SECRET: SECRET }, fetchImpl, now: () => NOW, print: () => {} });
+  assert.equal(inits[0].redirect, 'error');
+});
+
+test('an explicit --env file is the only source, and an unreadable one is "not configured"', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'midichat-cli-'));
+  const file = join(dir, 'b.env');
+  writeFileSync(file, `MIDICHAT_URL=https://b.example\nMIDICHAT_ADMIN_SECRET=${SECRET}\n`);
+  const urls = [];
+  const fetchImpl = async (url) => { urls.push(url); return Response.json({ ok: true }); };
+  await main(['status', '--env', file], { env: { MIDICHAT_URL: 'https://a.example', MIDICHAT_ADMIN_SECRET: SECRET }, fetchImpl, now: () => NOW, print: () => {} });
+  assert.match(urls[0], /^https:\/\/b\.example\//, 'the file wins over the ambient environment');
+  const printed = [];
+  const code = await main(['status', '--env', join(dir, 'missing.env')], { env: { MIDICHAT_URL: 'https://a.example', MIDICHAT_ADMIN_SECRET: SECRET }, fetchImpl, now: () => NOW, print: (s) => printed.push(s) });
+  assert.equal(code, 2, 'a mistyped --env must not fall back to another account');
+  assert.equal(urls.length, 1);
+});
+
 test('an env file works, and the secret is never printed', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'midichat-cli-'));
   const file = join(dir, 'env');
