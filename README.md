@@ -1,4 +1,4 @@
-# MidiChat
+![MidiChat: comment-to-DM. A comment saying LINK becomes a DM with a "Send me the link" button.](docs/assets/hero.webp)
 
 **Comment-to-DM for Instagram, self-hosted.** A reader comments a keyword on your post, gets a DM with a
 button, follows you, and receives your link. The follow is checked with Instagram, not taken on trust.
@@ -13,6 +13,8 @@ button, follows you, and receives your link. The follow is checked with Instagra
 behind it. MidiChat is the part ManyChat and Rivet sell for $29+ a month, as code you own, running on a free
 Vercel project and a free Upstash database.
 
+![How it works: 01 comment, 02 tap, 03 follow verified, 04 link delivered.](docs/assets/how-it-works.webp)
+
 ```
  reader comments "LINK"  ──►  private reply in the comment: [ Send me the link ]
  reader taps             ──►  MidiChat asks Instagram: do they follow @you?
@@ -25,6 +27,8 @@ Every message is the answer to something the reader just did. It never starts a 
 reminds, never sends a second DM on a schedule. Readers can reply STOP at any time.
 
 ## Why this one
+
+![Official API only: no scraping, no passwords. Zero dependencies: plain .mjs on Vercel. Yours to run: self-hosted, MIT.](docs/assets/features.webp)
 
 - **A real follow check.** Instagram's User Profile API says whether the commenter follows your account
   (`is_user_follow_business`). MidiChat sends the link only on a literal `true`. Most open-source
@@ -115,7 +119,7 @@ with every safety guard proven by a mutant.
 | Trigger | comment webhook, seconds | comment webhook | polling | polling every 15 minutes | webhook |
 | Follow check with Instagram | **yes**, link only on a verified follow | yes, optional | no ("can't be done"; it can) | no | yes |
 | Dependencies | **0** | Next.js, Prisma, BullMQ, Auth.js, … | Workers stack | n/a | n/a |
-| Tests | 158 offline + an 98-mutant suite | not stated in the README | keyword / state / idempotency | n/a | n/a |
+| Tests | 158 offline + a 98-mutant suite | not stated in the README | keyword / state / idempotency | n/a | n/a |
 | Next-post binding, all-comments campaigns, per-post wording | yes | campaigns and templates | campaigns | per post | yes |
 | Several accounts | no (one deployment per account you own) | yes, workspaces and roles | no | via their profiles | yes |
 | Inbox, public replies, story replies | no | yes | no | reply monitoring | yes |
