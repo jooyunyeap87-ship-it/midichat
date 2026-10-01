@@ -1,7 +1,8 @@
-![MidiChat: comment-to-DM. A comment saying LINK becomes a DM with a "Send me the link" button.](docs/assets/hero.webp)
+![MidiChat, an open-source ManyChat alternative for Instagram comment-to-DM: a comment saying LINK becomes a DM with a "Send me the link" button.](docs/assets/hero.webp)
 
-**Comment-to-DM for Instagram, self-hosted.** A reader comments a keyword on your post, gets a DM with a
-button, follows you, and receives your link. The follow is checked with Instagram, not taken on trust.
+**An open-source ManyChat alternative for Instagram comment-to-DM, self-hosted.** A reader comments a
+keyword on your post, gets a DM with a button, follows you, and receives your link. The follow is checked
+with Instagram, not taken on trust.
 
 [![tests](https://github.com/powderfirm-ship-it/midichat/actions/workflows/test.yml/badge.svg)](https://github.com/powderfirm-ship-it/midichat/actions/workflows/test.yml)
 ![158 tests, no network](https://img.shields.io/badge/tests-158%20offline-2ea44f)
@@ -10,8 +11,9 @@ button, follows you, and receives your link. The follow is checked with Instagra
 ![MIT](https://img.shields.io/badge/license-MIT-blue)
 
 *Midi* as in middle of the funnel: the step between someone noticing a post and someone reading the thing
-behind it. MidiChat is the part ManyChat and Rivet sell for $29+ a month, as code you own, running on a free
-Vercel project and a free Upstash database.
+behind it. MidiChat does the comment-to-DM job ManyChat is best known for, as code you own. ManyChat prices
+it by the people you message (free for 25 a month, then $14 for 250 and $29 for 2,500, as of October 2026);
+MidiChat has no per-person price and runs on your own Vercel project and Upstash database.
 
 ![How it works: 01 comment, 02 tap, 03 follow verified, 04 link delivered.](docs/assets/how-it-works.webp)
 
@@ -114,7 +116,7 @@ with every safety guard proven by a mutant.
 | | MidiChat | [OpenReply](https://github.com/diwenne/openreply) | [chatmany](https://github.com/ryanlaiyanip-ctrl/chatmany) | [Upload-Post skill](https://github.com/Upload-Post/upload-post-comment-funnel) | ManyChat |
 |---|---|---|---|---|---|
 | What it is | functions + a CLI | web app + worker + dashboard | Workers app + web UI | an agent skill over a paid API | SaaS |
-| Runs on | Vercel + Upstash, free tiers, one project | Next.js, PostgreSQL, Redis, an always-on worker, email sign-in | Cloudflare Workers + D1 | upload-post.com (their servers, their Meta app) | theirs |
+| Runs on | Vercel + Upstash, one project, free tiers (Vercel Pro for a business) | Next.js, PostgreSQL, Redis, an always-on worker, email sign-in | Cloudflare Workers + D1 | upload-post.com (their servers, their Meta app) | theirs |
 | Official API, no scraping | yes | yes (or via Zernio, a paid provider) | yes | yes, through Upload-Post | yes |
 | Trigger | comment webhook, seconds | comment webhook | polling | polling every 15 minutes | webhook |
 | Follow check with Instagram | **yes**, link only on a verified follow | yes, optional | no ("can't be done"; it can) | no | yes |
@@ -163,9 +165,16 @@ A prompt you can paste into any assistant that can run commands:
 
 ## FAQ
 
-**What does it cost?** Vercel's free tier and Upstash's free tier cover a single account comfortably: a
-conversation is about ten Redis commands and three function invocations. Your only recurring cost is the
-custom domain, if you want one.
+**Is this an open-source ManyChat?** For comment-to-DM on Instagram, yes: keyword comments, the private reply
+with a button, the follow check, per-post automations and click counts, self-hosted and MIT licensed. It is
+not the rest of ManyChat: no visual flow builder, broadcasts, shared inbox or AI replies, no WhatsApp,
+Messenger or TikTok, and one Instagram account per deployment. If comment-to-DM is the only ManyChat feature
+you use, this replaces it. Moving over: [docs/SETUP-META.md](docs/SETUP-META.md#if-you-are-moving-from-manychat-or-another-dm-tool).
+
+**What does it cost?** There is no per-person or per-message price. Vercel's and Upstash's free tiers cover a
+single account comfortably: a conversation is about ten Redis commands and three function invocations. Vercel's
+free Hobby plan is for non-commercial use only, so if the account is a business, run it on Vercel Pro. Beyond
+that, the only recurring cost is a custom domain, if you want one.
 
 **How fast is the DM?** Seconds. Meta delivers the comment webhook, the function answers in one request.
 
@@ -222,3 +231,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 Built by [Meirakami](https://github.com/powderfirm-ship-it) for Outsource (`@outsourcedaily`), where it
 has run in production since September 2026, and extracted into this repository so anyone can run the same
 funnel on their own account. MIT licensed.
+
+MidiChat is an independent project, not affiliated with or endorsed by ManyChat or Meta. ManyChat and
+Instagram are trademarks of their owners.

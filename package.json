@@ -1,7 +1,7 @@
 {
   "name": "midichat",
   "version": "0.1.0",
-  "description": "Comment-to-DM for Instagram: a reader comments a keyword, gets a DM, follows, and receives your link. Self-hosted on Vercel, no dependencies.",
+  "description": "Open-source ManyChat alternative for Instagram comment-to-DM: a reader comments a keyword, gets a DM, follows, and receives your link. Self-hosted on Vercel, no dependencies.",
   "type": "module",
   "private": true,
   "license": "MIT",
@@ -27,6 +27,12 @@
     "instagram-automation",
     "meta-graph-api",
     "vercel",
-    "upstash"
+    "upstash",
+    "manychat-alternative",
+    "open-source-manychat",
+    "manychat",
+    "instagram-dm",
+    "dm-automation",
+    "self-hosted"
   ]
 }
