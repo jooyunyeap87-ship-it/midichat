@@ -235,3 +235,4 @@ funnel on their own account. MIT licensed.
 MidiChat is an independent project, not affiliated with or endorsed by ManyChat or Meta. ManyChat and
 Instagram are trademarks of their owners.
 
+
