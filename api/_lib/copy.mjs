@@ -32,11 +32,11 @@ export function copyFor(handle) {
     checkFailedText: "We couldn't check that just now. Give it a minute, then reply FOLLOWED again.",
 
     linkLead: "Perfect, thank you. Here it is.",
-    linkLeadButton: "Thanks! So I can point you to the right thing, a few quick questions: 1) What are you looking for? (buy, sell or rent, and what type of property or area) 2) What's your budget? 3) What's the best WhatsApp number to reach you on? 4) Do you have any property of your own to sell or rent out? If so, where and what type? Just reply here and I'll message you personally.",
+    linkLeadButton: "Great! Thanks for the follow, drop me your name and WhatsApp number and we will contact you!",
     linkButton: 'Reply here',
-    linkAgain: "Here's that link again:",
-    knownFollower: "Thanks for following. Here it is:",
-    noGate: "Thanks for asking. Here it is:",
+    linkAgain: "Great! Thanks for the follow, drop me your name and WhatsApp number and we will contact you!",
+    knownFollower: "Great! Thanks for the follow, drop me your name and WhatsApp number and we will contact you!",
+    noGate: "Great! Thanks for the follow, drop me your name and WhatsApp number and we will contact you!",
 
     stopped: "Done. You won't get any more automated messages from us. Reply START if you change your mind.",
     restarted: 'Welcome back. Comment the keyword on any post and we\'ll send it over.',
@@ -85,7 +85,7 @@ export function followPrompt(C, mode, mediaId, variant = 'opener', copy = {}) {
       quick_replies: [{ content_type: 'text', title: followed, payload: followedPayload(mediaId) }],
     };
   }
-  if (mode === 'button') {
+  if (false) {
     // The opener asks for a tap, not yet a follow; after that tap, "Almost there" asks for the follow.
     const [bText, title, payload] = {
       opener: [copy.opener || C.openerButton, copy.send_button || C.sendButton, sendPayload(mediaId)],
@@ -116,5 +116,5 @@ export function linkMessage(C, mode, url, lead, copy = {}) {
       },
     };
   }
-  return { text: `${lead || C.linkLead} ${url}` };
+  return { text: String(lead || C.linkLeadButton).replace(/:\s*$/, '.') };
 }
