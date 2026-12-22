@@ -11,6 +11,7 @@ import { matchKeyword, classifyDmText } from './keyword.mjs';
 import { IgError } from './ig.mjs';
 import { bindNextPost, bump } from './automations.mjs';
 import { copyFor, followPrompt, linkMessage, parseArticlePayload } from './copy.mjs';
+import { scheduleFollowUp } from './delay.mjs';
 
 const ignored = (reason) => ({ outcome: 'ignored', reason });
 /** A post's own keywords (words or emoji) replace the account's entirely; with none of its own, the account's apply. */
@@ -401,6 +402,10 @@ async function handleFollowClaim(igsid, mediaId, user, deps) {
   const url = await ensureLink(igsid, mediaId, post, conv, deps);
   await store.set(convKey, conv, TTL.conversation); // the link id survives even if the send below fails
   await sendDm(igsid, linkMessage(C, richLink, url, copy.link_line, copy), linkMessage(C, 'text', url), 'link', deps);
+  try { // second message right away, third one 20 minutes later; neither may break the delivery above
+    await sendDm(igsid, { text: C.interested }, { text: C.interested }, 'link_extra', deps);
+    await scheduleFollowUp(igsid);
+  } catch { /* the details were delivered; the extras are best-effort */ }
   await bump(store, mediaId, 'delivered');
   Object.assign(conv, {
     state: 'LINK_SENT', link_sent_at: now(), last_link_at: now(), followed_at_delivery: gate.follows,
