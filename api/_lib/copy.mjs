@@ -17,7 +17,7 @@ export function copyFor(handle) {
   return {
     handle,
 
-    openerButton: "Hi! Jay here, thanks for your comment 🙌 Tap the button below and I'll get the details over to you.",
+    openerButton: `Hi! Jay here, thanks for your comment 🙌 First, follow ${handle}, then tap the button below and I'll send you the details.`,
     sendButton: 'Send me the details',
     followFirst: `Almost there! Follow ${handle} first, then tap the button below.`,
     checkFailedButton: "I couldn't check that just now, tap again in a moment.",
@@ -32,7 +32,7 @@ export function copyFor(handle) {
     checkFailedText: "We couldn't check that just now. Give it a minute, then reply FOLLOWED again.",
 
     linkLead: "Perfect, thank you. Here it is.",
-    linkLeadButton: "Thanks! To point you to the right thing, two quick questions: 1) What are you looking for? (buy, sell or rent, and what type of property or area) 2) What's the best WhatsApp number to reach you on? Just reply here and I'll message you personally.",
+    linkLeadButton: "Thanks! So I can point you to the right thing, a few quick questions: 1) What are you looking for? (buy, sell or rent, and what type of property or area) 2) What's your budget? 3) What's the best WhatsApp number to reach you on? 4) Do you have any property of your own to sell or rent out? If so, where and what type? Just reply here and I'll message you personally.",
     linkButton: 'Reply here',
     linkAgain: "Here's that link again:",
     knownFollower: "Thanks for following. Here it is:",
