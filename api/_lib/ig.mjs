@@ -2,7 +2,7 @@
 // talks to Meta. The token travels in the Authorization header, never in a URL, so it cannot land in a
 // request log. Error objects carry Meta's code and a scrubbed message, never the request.
 
-const HOST = 'https://graph.instagram.com';
+const HOST = 'https://graph.facebook.com';
 
 export class IgError extends Error {
   /** @param {{status?: number, code?: number, subcode?: number, transient: boolean}} info */
@@ -78,7 +78,7 @@ export function createIgClient({ token, accountId, fetchImpl = fetch, apiVersion
     /** Our own recent posts, newest first: for "the next post" and for finding a post by what it says. */
     async listMedia(limit = 12) {
       const n = Math.max(1, Math.min(50, Number(limit) || 12));
-      const out = await call('GET', `me/media?fields=id,timestamp,permalink,caption,media_type&limit=${n}`);
+      const out = await call('GET', `${accountId}/media?fields=id,timestamp,permalink,caption,media_type&limit=${n}`);
       return Array.isArray(out.data) ? out.data : [];
     },
     /** One of our posts: its timestamp tells the next-post binder whether it is older than an armed automation. */
@@ -87,7 +87,7 @@ export function createIgClient({ token, accountId, fetchImpl = fetch, apiVersion
     },
     /** Cheap token check for the daily health cron. */
     whoami() {
-      return call('GET', 'me?fields=user_id,username');
+      return call('GET', `${accountId}?fields=id,username`);
     },
   };
 }
