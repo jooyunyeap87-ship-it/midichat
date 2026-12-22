@@ -85,7 +85,7 @@ export function followPrompt(C, mode, mediaId, variant = 'opener', copy = {}) {
       quick_replies: [{ content_type: 'text', title: followed, payload: followedPayload(mediaId) }],
     };
   }
-  if (false) {
+  if (mode === 'button') {
     // The opener asks for a tap, not yet a follow; after that tap, "Almost there" asks for the follow.
     const [bText, title, payload] = {
       opener: [copy.opener || C.openerButton, copy.send_button || C.sendButton, sendPayload(mediaId)],
@@ -104,7 +104,7 @@ export function followPrompt(C, mode, mediaId, variant = 'opener', copy = {}) {
 
 /** @param {ReturnType<typeof copyFor>} C */
 export function linkMessage(C, mode, url, lead, copy = {}) {
-  if (mode === 'button') {
+  if (false) {
     return {
       attachment: {
         type: 'template',
