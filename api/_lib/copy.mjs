@@ -17,10 +17,10 @@ export function copyFor(handle) {
   return {
     handle,
 
-    openerButton: "Hey, thanks for asking! Tap the button below and we'll send it over in a sec.",
-    sendButton: 'Send me the link',
-    followFirst: `Almost there! Follow ${handle} first, then tap the button below. As soon as you do, we'll send it right over.`,
-    checkFailedButton: "We couldn't check that just now. Give it a minute, then tap the button below again.",
+    openerButton: "Hi! Jay here, thanks for your comment 🙌 Tap the button below and I'll get the details over to you.",
+    sendButton: 'Send me the details',
+    followFirst: `Almost there! Follow ${handle} first, then tap the button below.`,
+    checkFailedButton: "I couldn't check that just now, tap again in a moment.",
 
     openerRich: `Hey, thanks for asking. One quick step first: follow ${handle}, then tap the button below (or reply FOLLOWED) and we'll send it straight over.`,
     openerText: `Hey, thanks for asking. One quick step first: follow ${handle}, then reply FOLLOWED here and we'll send it straight over.`,
@@ -32,8 +32,8 @@ export function copyFor(handle) {
     checkFailedText: "We couldn't check that just now. Give it a minute, then reply FOLLOWED again.",
 
     linkLead: "Perfect, thank you. Here it is.",
-    linkLeadButton: "Here it is. Tap below to open it.",
-    linkButton: 'Open it',
+    linkLeadButton: "Thanks! To point you to the right thing, two quick questions: 1) What are you looking for? (buy, sell or rent, and what type of property or area) 2) What's the best WhatsApp number to reach you on? Just reply here and I'll message you personally.",
+    linkButton: 'Reply here',
     linkAgain: "Here's that link again:",
     knownFollower: "Thanks for following. Here it is:",
     noGate: "Thanks for asking. Here it is:",
