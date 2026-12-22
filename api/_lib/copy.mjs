@@ -32,11 +32,13 @@ export function copyFor(handle) {
     checkFailedText: "We couldn't check that just now. Give it a minute, then reply FOLLOWED again.",
 
     linkLead: "Perfect, thank you. Here it is.",
-    linkLeadButton: "Great! Thanks for the follow, drop me your name and WhatsApp number and we will contact you!",
+    linkLeadButton: "Thank you for the comment, and thank you for the follow. Drop me your name and your WhatsApp number and we will contact you!",
     linkButton: 'Reply here',
-    linkAgain: "Great! Thanks for the follow, drop me your name and WhatsApp number and we will contact you!",
-    knownFollower: "Great! Thanks for the follow, drop me your name and WhatsApp number and we will contact you!",
-    noGate: "Great! Thanks for the follow, drop me your name and WhatsApp number and we will contact you!",
+    linkAgain: "Thank you for the comment, and thank you for the follow. Drop me your name and your WhatsApp number and we will contact you!",
+    knownFollower: "Thank you for the comment, and thank you for the follow. Drop me your name and your WhatsApp number and we will contact you!",
+    noGate: "Thank you for the comment, and thank you for the follow. Drop me your name and your WhatsApp number and we will contact you!",
+    interested: "Glad to see you are interested in real estate.",
+    followUp: "If you have any properties to sell or for rent, or are looking for a particular property to buy, let us know!",
 
     stopped: "Done. You won't get any more automated messages from us. Reply START if you change your mind.",
     restarted: 'Welcome back. Comment the keyword on any post and we\'ll send it over.',
