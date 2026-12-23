@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { keys, TTL } from './store.mjs';
 import { matchKeyword, classifyDmText } from './keyword.mjs';
 import { IgError } from './ig.mjs';
-import { bindNextPost, bump } from './automations.mjs';
+import { bindNextPost, bump, registerPost } from './automations.mjs';
 import { copyFor, followPrompt, linkMessage, parseArticlePayload } from './copy.mjs';
 import { scheduleFollowUp } from './delay.mjs';
 
@@ -183,6 +183,11 @@ export async function handleComment(ev, deps) {
   let post = await store.get(keys.post(ev.mediaId));
   if (!post) {
     if ((await bindForComment(ev, deps)) === 'retry') return { outcome: 'retry', reason: 'next_post_pending' };
+    post = await store.get(keys.post(ev.mediaId));
+  }
+  if (!post && config.ownUsername && config.baseUrlOk && matchKeyword(ev.text, { words: config.words, emojis: config.emojis }).matched) {
+    // any new video, listed or not (trial Reels too): an account-wide keyword on an unmapped post attaches the default DM thread
+    try { await registerPost({ media_id: ev.mediaId, article_url: `https://ig.me/m/${config.ownUsername}` }, deps); } catch { /* falls through to no_post */ }
     post = await store.get(keys.post(ev.mediaId));
   }
   if (!post || post.active === false) return ignored('no_post'); // old or unmapped post: nothing to send
